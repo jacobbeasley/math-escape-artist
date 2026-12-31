@@ -151,7 +151,7 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
     qChoices.querySelectorAll("[data-choice]").forEach((btn) => {
       btn.addEventListener("click", () => handleChoice(btn.dataset.choice, btn));
     });
-    gameTts.speak(currentQ.spoken || currentQ.prompt);
+    gameTts.speak(currentQ.spoken || currentQ.prompt, { force: true });
   }
 
   function handleChoice(val, btnEl) {
