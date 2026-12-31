@@ -5,6 +5,6 @@ export const GAME_CONFIG = {
   storageKey: "mea_game_state_v1",
   cachePrefix: "mea-pwa-",
   manifestId: "/math-escape-artist/",
-  defaultFriendlyPace: false,
+  defaultFriendlyPace: true,
   defaultVoiceEnabled: true
 };
