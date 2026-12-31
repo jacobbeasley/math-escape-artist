@@ -45,15 +45,15 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
 
   function getPaceSec() {
     const friendly = ctx.getState().settings.friendlyPace === true;
-    return (level.paceSec || 30) * (friendly ? 2.1 : 1.0);
+    return (level.paceSec || 30) * (friendly ? 2.4 : 1.35);
   }
 
   function getRace() {
     const runnerPct = Math.min(100, (solved / needed) * 100);
     const elapsed = (Date.now() - startedAt) / 1000;
-    const rawChaser = (elapsed / getPaceSec()) * 100 - 18;
+    const rawChaser = (elapsed / getPaceSec()) * 100 - 28;
     const chaserPct = Math.min(100, Math.max(0, rawChaser));
-    const caught = !finished && elapsed > 2 && rawChaser >= runnerPct && runnerPct < 100;
+    const caught = !finished && elapsed > 8 && rawChaser >= runnerPct && runnerPct < 100;
     const won = runnerPct >= 100 && !caught;
     return { runnerPct, chaserPct, caught: caughtState || caught, won };
   }
