@@ -6,6 +6,7 @@ import { GAME_CONFIG } from "../src/config.js";
 import { LEVELS, generateMathQuestion } from "../src/data/math-levels.js";
 import { generateLevelMaze, findPath } from "../src/maze-gen.js";
 import { createProfile, loadState, setResumeScene, addHallOfFameEntry, STORAGE_KEY } from "../src/storage.js";
+import { computeMathRaceState, WRONG_ANSWER_PENALTY_PCT } from "../src/screens/math-chase-screen.js";
 
 function makeMemStorage() {
   const map = new Map();
@@ -53,4 +54,13 @@ test("profile creation, resumeScene persistence, and Hall of Fame sorting", () =
   assert.equal(loadState(mem).resumeScene.screen, "maze");
   addHallOfFameEntry({ name: "William", heroId: "william", stars: 19, levelReached: 7, levelName: "Algebra Dragon's Vault", outcome: "victory" }, mem);
   assert.equal(loadState(mem).hallOfFame[0].stars, 19);
+});
+
+test("wrong answers advance the monster closer and can catch the player", () => {
+  const base = computeMathRaceState({ solved: 0, needed: 5, elapsedSec: 2, paceSec: 60, penaltyPct: 0 });
+  const after1 = computeMathRaceState({ solved: 0, needed: 5, elapsedSec: 2, paceSec: 60, penaltyPct: WRONG_ANSWER_PENALTY_PCT });
+  const after3 = computeMathRaceState({ solved: 0, needed: 5, elapsedSec: 2, paceSec: 60, penaltyPct: WRONG_ANSWER_PENALTY_PCT * 3 });
+  assert.ok(after1.rawChaser > base.rawChaser, "1 wrong answer must move monster closer");
+  assert.equal(after1.caught, false, "1 wrong answer should not immediately catch player");
+  assert.equal(after3.caught, true, "3 wrong answers at start should let the monster catch up");
 });

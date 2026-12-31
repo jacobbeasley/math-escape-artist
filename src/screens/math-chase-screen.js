@@ -23,6 +23,28 @@ function renderCoinStrip(coins) {
     .join("")}</div>`;
 }
 
+export const WRONG_ANSWER_PENALTY_PCT = 10;
+
+/**
+ * Pure race-state calculator for Math Chase encounters.
+ * Wrong answers add `penaltyPct` so the monster visibly surges closer.
+ */
+export function computeMathRaceState({
+  solved = 0,
+  needed = 5,
+  elapsedSec = 0,
+  paceSec = 30,
+  penaltyPct = 0,
+  finished = false
+}) {
+  const runnerPct = Math.min(100, (solved / Math.max(1, needed)) * 100);
+  const rawChaser = (elapsedSec / Math.max(1, paceSec)) * 100 - 28 + penaltyPct;
+  const chaserPct = Math.min(100, Math.max(0, rawChaser));
+  const caught = !finished && (elapsedSec > 8 || penaltyPct > 0) && rawChaser >= runnerPct && runnerPct < 100;
+  const won = runnerPct >= 100 && !caught;
+  return { runnerPct, rawChaser, chaserPct, caught, won };
+}
+
 export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQuip) {
   const profile = ctx.getActiveProfile();
   if (!profile) { ctx.goHome(); return () => {}; }
@@ -36,6 +58,10 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
   let solved = 0;
   let errors = 0;
   let streak = 0;
+  let targetPenaltyPct = 0;
+  let displayPenaltyPct = 0;
+  let lungeUntil = 0;
+  let lastFrameTs = 0;
   let typedBuffer = "";
   let startedAt = Date.now();
   let finished = false;
@@ -49,13 +75,16 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
   }
 
   function getRace() {
-    const runnerPct = Math.min(100, (solved / needed) * 100);
-    const elapsed = (Date.now() - startedAt) / 1000;
-    const rawChaser = (elapsed / getPaceSec()) * 100 - 28;
-    const chaserPct = Math.min(100, Math.max(0, rawChaser));
-    const caught = !finished && elapsed > 8 && rawChaser >= runnerPct && runnerPct < 100;
-    const won = runnerPct >= 100 && !caught;
-    return { runnerPct, chaserPct, caught: caughtState || caught, won };
+    const elapsedSec = (Date.now() - startedAt) / 1000;
+    const res = computeMathRaceState({
+      solved,
+      needed,
+      elapsedSec,
+      paceSec: getPaceSec(),
+      penaltyPct: displayPenaltyPct,
+      finished
+    });
+    return { ...res, caught: caughtState || res.caught };
   }
 
   function buildHtml() {
@@ -145,12 +174,15 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
     } else {
       errors += 1;
       streak = 0;
+      targetPenaltyPct += WRONG_ANSWER_PENALTY_PCT;
+      lungeUntil = performance.now() + 450;
       gameAudio.playKeyMiss();
       if (btnEl) {
         btnEl.style.background = "var(--coral)";
         btnEl.style.color = "#fff";
         setTimeout(() => { btnEl.style.background = ""; btnEl.style.color = ""; }, 320);
       }
+      typedHint.textContent = `Whoa! ${monsterObj.name} got closer! Try again!`;
       gameTts.speak("Oops, try another one!");
     }
   }
@@ -298,6 +330,11 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
 
   function drawArena(ts) {
     const t = ts / 1000;
+    const dt = lastFrameTs ? Math.min(0.1, (ts - lastFrameTs) / 1000) : 0.016;
+    lastFrameTs = ts;
+    if (displayPenaltyPct < targetPenaltyPct) {
+      displayPenaltyPct = Math.min(targetPenaltyPct, displayPenaltyPct + dt * 32);
+    }
     const race = getRace();
     if (!finished && race.caught) handleCaught();
 
@@ -319,9 +356,17 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
     gctx.fillRect(finishX + 5, groundY - 82, 34, 24);
     drawStarIcon(gctx, finishX + 22, groundY - 70, 9);
 
-    const startX = 130;
+    const startX = 185;
     const heroX = startX + (finishX - startX - 24) * (race.runnerPct / 100);
-    const chaserX = Math.max(46, heroX - Math.max(24, (race.runnerPct - race.chaserPct) * 5.2 + 78));
+    const gap = Math.max(0, race.runnerPct - race.rawChaser);
+    const chaserX = Math.max(46, heroX - Math.max(22, gap * 3.8 + 26));
+
+    if (performance.now() < lungeUntil) {
+      gctx.fillStyle = "#ef4444";
+      for (let i = 0; i < 3; i++) {
+        gctx.fillRect(chaserX - 54 - i * 8, groundY - 44 + i * 12, 22, 4);
+      }
+    }
 
     if (streak >= 2) {
       const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7"];
