@@ -1,5 +1,7 @@
 # Math Escape Artist 🧮💰
 
+![Gameplay Demo](./assets/demo.gif)
+
 An 8-bit retro RPG arithmetic, money-counting, and intro-algebra escape game PWA for ages 5–10!
 
 **[▶ Play Now on GitHub Pages](https://jacobbeasley.github.io/math-escape-artist/)**
