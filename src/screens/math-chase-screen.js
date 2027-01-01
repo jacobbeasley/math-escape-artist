@@ -70,7 +70,7 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
   let currentQ = generateMathQuestion(level.id);
 
   function getPaceSec() {
-    const friendly = ctx.getState().settings.friendlyPace === true;
+    const friendly = ctx.getState().settings.friendlyPace !== false;
     return (level.paceSec || 30) * (friendly ? 2.4 : 1.35);
   }
 

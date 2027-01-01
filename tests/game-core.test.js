@@ -64,3 +64,19 @@ test("wrong answers advance the monster closer and can catch the player", () => 
   assert.equal(after1.caught, false, "1 wrong answer should not immediately catch player");
   assert.equal(after3.caught, true, "3 wrong answers at start should let the monster catch up");
 });
+
+test("level 5 register making-change choices are all multiples of 5 cents", () => {
+  let checked = 0;
+  for (let i = 0; i < 80; i++) {
+    const q = generateMathQuestion("register");
+    if (q.answer.endsWith("¢")) {
+      checked++;
+      assert.equal(q.choices.length, 4);
+      for (const ch of q.choices) {
+        const val = Number.parseInt(ch, 10);
+        assert.equal(val % 5, 0, `Choice ${ch} should be a multiple of 5¢`);
+      }
+    }
+  }
+  assert.ok(checked >= 10, "Expected at least 10 making-change questions");
+});

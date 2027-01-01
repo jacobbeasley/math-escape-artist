@@ -46,12 +46,12 @@ function shuffle(arr) {
   return out;
 }
 
-function makeNumericChoices(ans, spread = 5, suffix = "") {
+function makeNumericChoices(ans, spread = 5, suffix = "", step = 1) {
   const set = new Set([ans]);
   let guard = 0;
-  while (set.size < 4 && guard < 40) {
+  while (set.size < 4 && guard < 60) {
     guard++;
-    const delta = randInt(-spread, spread);
+    const delta = randInt(-spread, spread) * step;
     const cand = ans + delta;
     if (cand >= 0 && cand !== ans) set.add(cand);
   }
@@ -200,7 +200,7 @@ export function generateMathQuestion(levelId) {
         coins: paid === 100 ? [COINS[4]] : [COINS[3], COINS[3]],
         answer: `${change}¢`,
         numericAnswer: String(change),
-        choices: makeNumericChoices(change, 15, "¢")
+        choices: makeNumericChoices(change, 4, "¢", 5)
       };
     }
     const b = randInt(2, 9);
