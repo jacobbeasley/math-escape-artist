@@ -95,7 +95,7 @@ export function generateMathQuestion(levelId) {
       return {
         prompt: `How much is a ${coin.name} worth?`,
         spoken: `How much is a ${coin.name} worth?`,
-        coins: [coin],
+        coins: [{ ...coin, label: "?" }],
         answer: coin.label,
         choices: shuffle([coin.label, ...others.map((o) => o.label)])
       };

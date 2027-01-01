@@ -151,7 +151,7 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
     qChoices.querySelectorAll("[data-choice]").forEach((btn) => {
       btn.addEventListener("click", () => handleChoice(btn.dataset.choice, btn));
     });
-    gameTts.speak(currentQ.spoken || currentQ.prompt, { force: true });
+    gameTts.speak(currentQ.spoken || currentQ.prompt);
   }
 
   function handleChoice(val, btnEl) {
@@ -207,7 +207,7 @@ export function renderMathChaseScreen(rootEl, ctx, levelId, monsterObj, openingQ
 
   rootEl.querySelector("#btnHearAgain")?.addEventListener("click", () => {
     gameAudio.playClick();
-    gameTts.speak(currentQ.spoken || currentQ.prompt);
+    gameTts.speak(currentQ.spoken || currentQ.prompt, { force: true });
   });
   rootEl.querySelector("#btnVoice")?.addEventListener("click", (e) => {
     const st = ctx.toggleVoice();
